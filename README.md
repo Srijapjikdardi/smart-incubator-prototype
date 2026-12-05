@@ -2,7 +2,7 @@
 
 A low-cost student prototype that monitors infant-incubator conditions with an Arduino UNO and raises a buzzer alert when a reading leaves its target range.
 
-> **Status:** Second-year team prototype, documentation only. The physical build is held by the college, and the Arduino source code is not in this repository.
+> **Status:** Second-year team prototype. The physical build is held by the college. The original 2024 Arduino code was not kept, so [`firmware/siimps/siimps.ino`](firmware/siimps/siimps.ino) is a **reference sketch rewritten in 2026** for the same hardware.
 >
 > **Not a medical device.** Not calibrated, not clinically tested, and never used with an infant.
 
@@ -67,6 +67,32 @@ Targets taken from the project poster. They are design goals, **not** measured p
 | Heart rate | 120–160 bpm | MAX30102 |
 | SpO2 | > 95 % | MAX30102 |
 
+## Firmware
+
+[`firmware/siimps/siimps.ino`](firmware/siimps/siimps.ino) is a simple, single-file sketch for the Arduino UNO.
+
+| Check | Alarm when |
+|---|---|
+| Temperature (DS18B20; DHT11 as backup) | < 35.0 °C or > 37.5 °C |
+| Humidity (DHT11) | < 40 % or > 60 % RH |
+| Heart rate (MAX30102) | < 120 or > 160 bpm |
+| SpO2 (MAX30102) | < 95 % |
+| Air quality (MQ135) | > 1.5 × clean-air baseline taken in the first 60 s |
+| Weight (HX711) | > 9.5 kg (close to the 10 kg load-cell limit) |
+| Sensor fault | No temperature from either sensor, or no humidity |
+
+- The LCD switches between two pages every 3 s (temperature, humidity, air, weight / heart rate, SpO2, pulse). Row 2 shows the most important active alarm.
+- The buzzer beeps 300 ms on / 300 ms off while any alarm is active.
+- A CSV line is printed on Serial at 115200 baud every second.
+- Heart rate and SpO2 are only checked when a finger is on the MAX30102. The SpO2 value is a rough, uncalibrated ratio-of-ratios estimate.
+- If the HX711 or MAX30102 is missing, the sketch keeps running and shows `--`.
+
+**Wiring:** DHT11 → D2, DS18B20 → D3 (4.7 kΩ pull-up), HX711 DT/SCK → D4/D5, buzzer → D8, Pulse Sensor → A0, MQ135 → A1, LCD and MAX30102 → SDA A4 / SCL A5. The library list is at the top of the sketch.
+
+**Before use:** set `HX711_COUNTS_PER_GRAM` with a known mass, keep the tray empty at power-on (tare), and power the MQ135 in clean air at start-up.
+
+**Testing:** [`test/host/`](test/host) builds the sketch on a PC with simulated sensors and runs 19 scenarios (normal readings, each alarm, missing or failed sensors, alarm priority, warm-up). Run `test/host/run_tests.sh` (needs `g++`). This checks the logic only. The sketch has not yet been compiled for or run on a real UNO.
+
 ## Bench readings
 
 One reading per sensor, taken at room conditions to confirm wiring and communication. These are **not** calibration or validation results.
@@ -98,6 +124,7 @@ The team also spoke informally with parents and doctors, and made a rough cost e
 - No calibration against reference instruments.
 - Some readings (for example, the Pulse Sensor Amped value) were not valid heart-rate measurements.
 - No heater, fan or feedback control. No data logging or remote monitoring.
+- The original 2024 firmware was not kept; the sketch in this repository is a rewrite.
 - Standards looked at during design: ISO 13485 (quality management) and IEEE 2700-2017 (sensor performance parameters). The prototype was not built or tested to either. The safety standard that applies to real infant incubators is IEC 60601-2-19.
 
 ## Possible next steps
@@ -110,6 +137,8 @@ The team also spoke informally with parents and doctors, and made a rough cost e
 ## Repository contents
 
 ```
+firmware/siimps/siimps.ino      # reference Arduino UNO sketch (2026 rewrite)
+test/host/                      # PC simulation: stub libraries + 19 test scenarios
 images/
 ├── hardware-sensor-panel.jpg   # labelled sensor panel and LCD
 └── hardware-top-view.jpg       # top view of the enclosure during the bench demo
