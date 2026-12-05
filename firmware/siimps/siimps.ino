@@ -19,7 +19,8 @@
 
   Wiring:
     DHT11 data          -> D2
-    DS18B20 data        -> D3   (4.7 kOhm pull-up from D3 to 5V)
+    DS18B20 probe       -> D3   (4.7 kOhm pull-up from D3 to 5V); probe on the infant
+    DHT11               -> measures incubator air temperature and humidity
     HX711 DT / SCK      -> D4 / D5
     Buzzer (+)          -> D8   (active buzzer; a passive one needs tone())
     Pulse Sensor signal -> A0
@@ -47,9 +48,11 @@ const uint8_t PIN_BUZZER    = 8;
 const uint8_t PIN_PULSE     = A0;
 const uint8_t PIN_MQ135     = A1;
 
-// ---------------- Alarm thresholds (project design targets) ----------------
-const float TEMP_LOW_C     = 35.0;
-const float TEMP_HIGH_C    = 37.5;
+// ---------------- Alarm thresholds (project poster, Table 2) ----------------
+const float AIR_TEMP_LOW_C   = 35.0;  // incubator air, DHT11
+const float AIR_TEMP_HIGH_C  = 37.5;
+const float BODY_TEMP_LOW_C  = 36.5;  // infant core/skin probe, DS18B20
+const float BODY_TEMP_HIGH_C = 37.5;
 const float HUM_LOW_PCT    = 40.0;
 const float HUM_HIGH_PCT   = 60.0;
 const int   HR_LOW_BPM     = 120;
@@ -69,15 +72,15 @@ const uint16_t SPO2_WINDOW        = 200;    // samples per SpO2 estimate (2 s)
 const unsigned long BEAT_TIMEOUT_MS = 3000; // heart rate shown as "--" if no beat for 3 s
 
 // ---------------- Alarms (listed in display priority order) ----------------
-const uint8_t ALARM_COUNT = 10;
+const uint8_t ALARM_COUNT = 12;
 const char* const ALARM_TEXT[ALARM_COUNT] = {
-  "SENSOR FAULT", "TEMP HIGH", "TEMP LOW", "SPO2 LOW", "HR HIGH",
-  "HR LOW", "HUM HIGH", "HUM LOW", "AIR POOR", "OVERWEIGHT"
+  "SENSOR FAULT", "BODY TEMP HIGH", "BODY TEMP LOW", "SPO2 LOW", "HR HIGH", "HR LOW",
+  "AIR TEMP HIGH", "AIR TEMP LOW", "HUM HIGH", "HUM LOW", "AIR POOR", "OVERWEIGHT"
 };
 enum : uint16_t {
-  A_FAULT = 1 << 0, A_TEMP_HIGH = 1 << 1, A_TEMP_LOW = 1 << 2, A_SPO2_LOW = 1 << 3,
-  A_HR_HIGH = 1 << 4, A_HR_LOW = 1 << 5, A_HUM_HIGH = 1 << 6, A_HUM_LOW = 1 << 7,
-  A_AIR = 1 << 8, A_WEIGHT = 1 << 9
+  A_FAULT = 1 << 0, A_BODY_HIGH = 1 << 1, A_BODY_LOW = 1 << 2, A_SPO2_LOW = 1 << 3,
+  A_HR_HIGH = 1 << 4, A_HR_LOW = 1 << 5, A_AIRT_HIGH = 1 << 6, A_AIRT_LOW = 1 << 7,
+  A_HUM_HIGH = 1 << 8, A_HUM_LOW = 1 << 9, A_AIR = 1 << 10, A_WEIGHT = 1 << 11
 };
 
 // ---------------- Devices ----------------
@@ -89,8 +92,8 @@ HX711 scale;
 MAX30105 ppg;
 
 // ---------------- Readings ----------------
-float tempDs   = NAN;   // DS18B20, main temperature
-float tempDht  = NAN;   // DHT11, backup temperature
+float bodyTemp = NAN;   // DS18B20 probe on the infant (core/skin temperature)
+float airTemp  = NAN;   // DHT11, incubator air temperature
 float humidity = NAN;
 int   airRaw = 0;
 float airBaseline = 0;
@@ -123,10 +126,6 @@ unsigned long tDht = 0, tDs = 0, tAir = 0, tScale = 0, tEval = 0, tLcd = 0;
 void readPpg(unsigned long now);   // defined below; called often so the sensor FIFO never overflows
 
 // ---------------- Helpers ----------------
-float currentTemp() {
-  return isnan(tempDs) ? tempDht : tempDs;   // fall back to DHT11 if DS18B20 fails
-}
-
 bool hrValid(unsigned long now)   { return fingerOn && hrBpm > 0 && now - lastHrBeatMs < BEAT_TIMEOUT_MS; }
 bool spo2Valid()                  { return fingerOn && spo2 > 0; }
 bool pulseValid(unsigned long now){ return pulseBpm > 0 && now - lastPulseBeatMs < BEAT_TIMEOUT_MS; }
@@ -158,12 +157,12 @@ void readDht() {
   float h = dht.readHumidity();
   float t = dht.readTemperature();
   humidity = h;   // NaN if the read failed
-  tempDht  = t;
+  airTemp  = t;
 }
 
 void readDs18b20() {
   float t = ds18b20.getTempCByIndex(0);
-  tempDs = (t == DEVICE_DISCONNECTED_C || t < -50.0) ? NAN : t;
+  bodyTemp = (t == DEVICE_DISCONNECTED_C || t < -50.0) ? NAN : t;
 }
 
 void readAir(unsigned long now) {
@@ -253,11 +252,14 @@ void readPpg(unsigned long now) {
 // ---------------- Alarms, buzzer, display ----------------
 uint16_t evaluateAlarms(unsigned long now) {
   uint16_t a = 0;
-  float t = currentTemp();
-  if (isnan(t) || isnan(humidity)) a |= A_FAULT;
-  if (!isnan(t)) {
-    if (t > TEMP_HIGH_C) a |= A_TEMP_HIGH;
-    else if (t < TEMP_LOW_C) a |= A_TEMP_LOW;
+  if (isnan(bodyTemp) || isnan(airTemp) || isnan(humidity)) a |= A_FAULT;
+  if (!isnan(bodyTemp)) {
+    if (bodyTemp > BODY_TEMP_HIGH_C) a |= A_BODY_HIGH;
+    else if (bodyTemp < BODY_TEMP_LOW_C) a |= A_BODY_LOW;
+  }
+  if (!isnan(airTemp)) {
+    if (airTemp > AIR_TEMP_HIGH_C) a |= A_AIRT_HIGH;
+    else if (airTemp < AIR_TEMP_LOW_C) a |= A_AIRT_LOW;
   }
   if (!isnan(humidity)) {
     if (humidity > HUM_HIGH_PCT) a |= A_HUM_HIGH;
@@ -280,16 +282,21 @@ void updateBuzzer(unsigned long now) {
 
 void updateLcd(unsigned long now) {
   char a[10], b[10], line[17];
-  uint8_t page = (now / 3000) % 2;               // switch page every 3 s
+  uint8_t page = (now / 3000) % 3;               // 3 pages, 3 s each
 
   if (page == 0) {
-    fmt(a, currentTemp(), 1);
+    fmt(a, airTemp, 1);
     fmt(b, humidity, 0);
-    snprintf(line, sizeof(line), "T:%sC H:%s%%", a, b);
+    snprintf(line, sizeof(line), "Air:%sC H:%s%%", a, b);
+    printRow(0, line);
+    fmt(a, bodyTemp, 1);
+    snprintf(line, sizeof(line), "Body:%sC", a);
+  } else if (page == 2) {
+    const char* air = !airReady ? "WARM-UP" : (airRaw > airBaseline * AIR_HIGH_RATIO ? "POOR" : "OK");
+    snprintf(line, sizeof(line), "AirQ:%s", air);
     printRow(0, line);
     if (scaleOk) fmt(b, weightKg, 2); else strcpy(b, "--");
-    const char* air = !airReady ? "WARM" : (airRaw > airBaseline * AIR_HIGH_RATIO ? "HIGH" : "OK");
-    snprintf(line, sizeof(line), "A:%s W:%skg", air, b);
+    snprintf(line, sizeof(line), "Weight:%skg", b);
   } else {
     if (hrValid(now)) snprintf(a, sizeof(a), "%d", hrBpm); else strcpy(a, "--");
     if (spo2Valid())  snprintf(b, sizeof(b), "%d", spo2);  else strcpy(b, "--");
@@ -308,10 +315,10 @@ void updateLcd(unsigned long now) {
 }
 
 void printSerial(unsigned long now) {
-  // ms,temp_ds,temp_dht,humidity,air_raw,weight_kg,hr,spo2,pulse,alarms
+  // ms,body_temp,air_temp,humidity,air_raw,weight_kg,hr,spo2,pulse,alarms
   Serial.print(now);                 Serial.print(',');
-  Serial.print(tempDs, 2);           Serial.print(',');
-  Serial.print(tempDht, 1);          Serial.print(',');
+  Serial.print(bodyTemp, 2);         Serial.print(',');
+  Serial.print(airTemp, 1);          Serial.print(',');
   Serial.print(humidity, 0);         Serial.print(',');
   Serial.print(airRaw);              Serial.print(',');
   Serial.print(weightKg, 2);         Serial.print(',');
@@ -356,7 +363,7 @@ void setup() {
   delay(200);
   digitalWrite(PIN_BUZZER, LOW);
 
-  Serial.println(F("ms,temp_ds,temp_dht,humidity,air_raw,weight_kg,hr,spo2,pulse,alarms"));
+  Serial.println(F("ms,body_temp,air_temp,humidity,air_raw,weight_kg,hr,spo2,pulse,alarms"));
 }
 
 void loop() {
