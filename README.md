@@ -2,7 +2,7 @@
 
 A low-cost student prototype that monitors infant-incubator conditions and infant vital signs with an Arduino UNO, and raises a buzzer alert when a reading leaves its target range.
 
-> **Status:** Second-year (3rd semester) team prototype. The physical build is held by the college. The original 2024 Arduino code was not kept, so [`firmware/siimps/siimps.ino`](firmware/siimps/siimps.ino) is a **reference sketch rewritten in 2026** for the same hardware.
+> **Status:** Second-year (3rd semester) team prototype. The physical build is held by the college.
 >
 > **Not a medical device.** Not calibrated, not clinically tested, and never used with an infant.
 
