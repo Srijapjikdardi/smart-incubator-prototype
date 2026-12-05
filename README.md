@@ -18,7 +18,7 @@ A low-cost student prototype that monitors infant-incubator conditions and infan
 | Team | Reeti Mrinali Bordoloi, Lavanya Kharbanda, Mannat Mangla, Sri Japji Kaur Dardi, Jasmine |
 | Supervisors | Dr. Deepti Mittal (Associate Professor, DEIE), Dr. Debasmita Mondal (Assistant Professor, DEIE) |
 
-**Aim (from the project poster):** an affordable, user-friendly and portable incubator monitor that measures vital parameters, shows them on an LCD, and alerts staff with a buzzer so they can act quickly, with a design simple enough for staff with minimal training in low-resource settings.
+**Aim :** an affordable, user-friendly and portable incubator monitor that measures vital parameters, shows them on an LCD, and alerts staff with a buzzer so they can act quickly, with a design simple enough for staff with minimal training in low-resource settings.
 
 ## What it does
 
@@ -72,7 +72,6 @@ From Table 2 of the project poster. These are design goals, **not** measured per
 | Alarms | Audible alarm for abnormal readings or sensor errors | Buzzer |
 | Display | Temperature, humidity and vitals on screen | LCD with I2C |
 
-\*The poster lists DS18B20 for both temperature rows. The firmware uses the DHT11 for air temperature so that the DS18B20 probe can stay on the infant.
 
 ## Firmware
 
@@ -111,7 +110,7 @@ From Table 3 of the project poster: one reading per sensor at room conditions, t
 |---|---|---|---|---|
 | DHT11 | 26.2 °C, 82 % RH | 5.5 V | 0.3 mA (measuring) | Room air, outside the design range |
 | DS18B20 | 22.94 °C (73.29 °F) | 5 V | 1 mA (active) | ~3.3 °C below the DHT11 in the same room; no cross-calibration |
-| MQ135 | 711.32 | 5 V | 150 mA | Reported as ppm on the poster; the sensor was not calibrated, so treat it as a raw value |
+| MQ135 | 711.32 | 5 V | 150 mA | ppm  the sensor was not calibrated, so treat it as a raw value |
 | HX711 + 10 kg load cell | 306.55 | 5 V | 1.5 mA (active) | Uncalibrated value |
 | Pulse Sensor Amped | 35 | 5 V | 4 mA | Not a valid heart rate |
 | MAX30102 | 120.68 bpm, SpO2 96 % | 5 V | 4.5 mA | Single reading, not checked against a reference oximeter |
@@ -146,7 +145,7 @@ The team also spoke informally with parents and doctors, and made a rough cost e
 - Log readings to SD card or over Wi-Fi (for example, an ESP32) for trend review and remote monitoring.
 - Replace the breadboard with a soldered PCB and an enclosure that can be cleaned.
 
-## References (cited on the project poster)
+## References 
 
 1. S. Sendra, P. Romero-Díaz, J. Navarro-Ortiz, and J. Lloret, "Smart infant incubator based on LoRa networks," in *2018 IEEE/ACS 15th International Conference on Computer Systems and Applications (AICCSA)*, pp. 1–6, 2018.
 2. S. B. Utomo, J. F. Irawan, A. Mujibtamala, M. I. Nari, and R. Amalia, "Automatic baby incubator system with fuzzy-PID controller," *IOP Conf. Ser.: Mater. Sci. Eng.*, vol. 1034, p. 012023, Feb. 2021.
