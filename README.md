@@ -91,7 +91,9 @@ Targets taken from the project poster. They are design goals, **not** measured p
 
 **Before use:** set `HX711_COUNTS_PER_GRAM` with a known mass, keep the tray empty at power-on (tare), and power the MQ135 in clean air at start-up.
 
-**Testing:** [`test/host/`](test/host) builds the sketch on a PC with simulated sensors and runs 19 scenarios (normal readings, each alarm, missing or failed sensors, alarm priority, warm-up). Run `test/host/run_tests.sh` (needs `g++`). This checks the logic only. The sketch has not yet been compiled for or run on a real UNO.
+**Testing:** [`test/host/`](test/host) builds the sketch on a PC with simulated sensors and runs 19 scenarios (normal readings, each alarm, missing or failed sensors, alarm priority, warm-up). Run `test/host/run_tests.sh` (needs `g++`). These tests check the logic only.
+
+**CI:** every push compiles the sketch for `arduino:avr:uno` with `arduino-cli` and runs the PC tests ([workflow](.github/workflows/ci.yml)). Last build: 20,770 bytes flash (64 %), 1,029 bytes RAM (50 %). The rewritten sketch has not been run on the physical prototype.
 
 ## Bench readings
 
