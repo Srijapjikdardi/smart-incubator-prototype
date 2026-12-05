@@ -50,7 +50,7 @@ The prototype was run as a bench demonstration with a soft toy standing in for a
 | DHT11 | Incubator air temperature and humidity |
 | DS18B20 (waterproof probe) | Infant body (core/skin) temperature |
 | MQ135 | Air quality (CO2 / VOC indication) |
-| HX711 + 10 kg load cell | Weight |
+| Load cell (10 kg max) + HX711 amplifier | Weight: the load cell senses the force, the HX711 amplifies and digitises it |
 | Pulse Sensor Amped | Pulse |
 | MAX30102 | Heart rate and SpO2 |
 | 16×2 LCD with I2C backpack | Display |
@@ -112,7 +112,7 @@ From Table 3 of the project poster: one reading per sensor at room conditions, t
 | DHT11 | 26.2 °C, 82 % RH | 5.5 V | 0.3 mA (measuring) | Room air, outside the design range |
 | DS18B20 | 22.94 °C (73.29 °F) | 5 V | 1 mA (active) | ~3.3 °C below the DHT11 in the same room; no cross-calibration |
 | MQ135 | 711.32 | 5 V | 150 mA | Reported as ppm on the poster; the sensor was not calibrated, so treat it as a raw value |
-| HX711 | 306.55 | 5 V | 1.5 mA (active) | Uncalibrated value |
+| HX711 + 10 kg load cell | 306.55 | 5 V | 1.5 mA (active) | Uncalibrated value |
 | Pulse Sensor Amped | 35 | 5 V | 4 mA | Not a valid heart rate |
 | MAX30102 | 120.68 bpm, SpO2 96 % | 5 V | 4.5 mA | Single reading, not checked against a reference oximeter |
 
