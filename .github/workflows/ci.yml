@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  compile-uno:
+    name: Compile for Arduino UNO
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Install AVR core and libraries
+        run: |
+          arduino-cli core update-index
+          arduino-cli core install arduino:avr
+          arduino-cli lib update-index
+          arduino-cli lib install "LiquidCrystal I2C" "DHT sensor library" "Adafruit Unified Sensor" \
+            "OneWire" "DallasTemperature" "HX711 Arduino Library" \
+            "SparkFun MAX3010x Pulse and Proximity Sensor Library"
+          arduino-cli lib list
+      - name: Compile
+        run: arduino-cli compile --fqbn arduino:avr:uno --warnings all firmware/siimps
+
+  host-tests:
+    name: Logic tests (PC simulation)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run 19 scenarios
+        run: ./test/host/run_tests.sh
