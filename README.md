@@ -2,7 +2,7 @@
 
 A low-cost student prototype that monitors infant-incubator conditions and infant vital signs with an Arduino UNO, and raises a buzzer alert when a reading leaves its target range.
 
-> **Status:** Second-year team prototype. The physical build is held by the college. The original 2024 Arduino code was not kept, so [`firmware/siimps/siimps.ino`](firmware/siimps/siimps.ino) is a **reference sketch rewritten in 2026** for the same hardware.
+> **Status:** Second-year (3rd semester) team prototype. The physical build is held by the college. The original 2024 Arduino code was not kept, so [`firmware/siimps/siimps.ino`](firmware/siimps/siimps.ino) is a **reference sketch rewritten in 2026** for the same hardware.
 >
 > **Not a medical device.** Not calibrated, not clinically tested, and never used with an infant.
 
@@ -12,7 +12,7 @@ A low-cost student prototype that monitors infant-incubator conditions and infan
 
 | | |
 |---|---|
-| Course | Second-year project, B.Tech Biomedical Engineering |
+| Course | BMC: hands-on sensor project in the 2nd year (3rd semester) of B.Tech Biomedical Engineering, done before the final-year capstone. The course called it a "Freshman Project", which is the label on the poster |
 | Institute | Thapar Institute of Engineering & Technology (TIET), Department of Electrical & Instrumentation Engineering |
 | Session | Jul–Dec 2024 |
 | Team | Reeti Mrinali Bordoloi, Lavanya Kharbanda, Mannat Mangla, Sri Japji Kaur Dardi, Jasmine |
