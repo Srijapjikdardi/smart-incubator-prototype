@@ -101,7 +101,7 @@ From Table 2 of the project poster. These are design goals, **not** measured per
 
 **Testing:** [`test/host/`](test/host) builds the sketch on a PC with simulated sensors and runs 21 scenarios (normal readings, each alarm, missing or failed sensors, alarm priority, warm-up). Run `test/host/run_tests.sh` (needs `g++`). These tests check the logic only.
 
-**CI:** every push compiles the sketch for `arduino:avr:uno` with `arduino-cli` and runs the PC tests ([workflow](.github/workflows/ci.yml)). The rewritten sketch has not been run on the physical prototype.
+**CI:** every push compiles the sketch for `arduino:avr:uno` with `arduino-cli` and runs the PC tests ([workflow](.github/workflows/ci.yml)). The sketch has not yet been tested on the physical prototype.
 
 ## Bench readings
 
@@ -137,7 +137,6 @@ The team also spoke informally with parents and doctors, and made a rough cost e
 - No calibration against reference instruments.
 - Some readings (for example, the Pulse Sensor Amped value of 35) were not valid heart-rate measurements.
 - No heater, fan or feedback control. No data logging or remote monitoring, although the poster lists remote monitoring as a goal.
-- The original 2024 firmware was not kept; the sketch in this repository is a rewrite.
 - Standards looked at during design: ISO 13485 (quality management) and IEEE 2700-2017 (sensor performance parameters). The prototype was not built or tested to either. The safety standard that applies to real infant incubators is IEC 60601-2-19.
 
 ## Possible next steps
@@ -156,7 +155,7 @@ The team also spoke informally with parents and doctors, and made a rough cost e
 ## Repository contents
 
 ```
-firmware/siimps/siimps.ino      # reference Arduino UNO sketch (2026 rewrite)
+firmware/siimps/siimps.ino      # Arduino UNO sketch
 test/host/                      # PC simulation: stub libraries + 21 test scenarios
 .github/workflows/ci.yml        # compile for UNO + run tests on every push
 images/

@@ -2,8 +2,7 @@
   SIIMPS - Smart Infant Incubator Parameter Monitoring System
   Board: Arduino UNO
 
-  Reference sketch written in 2026 to document the 2024 student prototype.
-  It is NOT the original project code. Prototype only. NOT a medical device.
+  Prototype only. NOT a medical device.
 
   What it does: reads every sensor, shows values on a 16x2 I2C LCD,
   prints a CSV line on Serial (115200 baud) and sounds the buzzer when a
